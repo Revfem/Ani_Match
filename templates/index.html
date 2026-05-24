@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Find Your Perfect Companion</h2>
+<form method="GET" class="row g-3 mb-4 bg-white p-3 rounded shadow-sm">
+    <div class="col-md-4">
+        <input type="text" name="species" class="form-control" placeholder="Species (e.g., Dog, Cat)">
+    </div>
+    <div class="col-md-4">
+        <select name="size" class="form-select">
+            <option value="">Choose Size (All)</option>
+            <option value="Small">Small</option>
+            <option value="Medium">Medium</option>
+            <option value="Large">Large</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+    </div>
+</form>
+
+<div class="row">
+    {% for animal in animals %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">🐾 {{ animal.name }}</h5>
+                <p class="card-text">
+                    <strong>Species:</strong> {{ animal.species }}<br>
+                    <strong>Size:</strong> {{ animal.size }} | <strong>Energy:</strong> {{ animal.energy }}<br>
+                    <strong>Vaccinated:</strong> {{ 'Yes' if animal.is_vaccinated else 'No' }}
+                </p>
+                {% if current_user.is_authenticated and current_user.role == 'Adopter' %}
+                    <form action="{{ url_for('submit_request', animal_id=animal.id) }}" method="POST">
+                        <input type="text" name="experience" class="form-control form-control-sm mb-2" placeholder="Do you have pet experience? Tell us..." required>
+                        <button type="submit" class="btn btn-success btn-sm w-100">Adopt Me</button>
+                    </form>
+                {% elif not current_user.is_authenticated %}
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm w-100">Log in to Adopt</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>No animals found matching your search criteria.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Incoming Adoption Requests</h3>
+<table class="table table-striped bg-white rounded shadow-sm">
+    <thead>
+        <tr>
+            <th>Request ID</th>
+            <th>Adopter Experience / Details</th>
+            <th>Current Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in requests %}
+        <tr>
+            <td>#{{ req.id }}</td>
+            <td>{{ req.experience }}</td>
+            <td><span class="badge bg-secondary">{{ req.status }}</span></td>
+            <td>
+                <a href="{{ url_for('update_status', request_id=req.id, status='Approved') }}" class="btn btn-success btn-sm">Approve</a>
+                <a href="{{ url_for('update_status', request_id=req.id, status='Rejected') }}" class="btn btn-danger btn-sm">Reject</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No requests received yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
