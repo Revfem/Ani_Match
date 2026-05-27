@@ -1,25 +1,28 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 bg-white p-4 rounded shadow-sm">
-        <h3>Create an Account</h3>
-        <form method="POST">
-            <div class="mb-3"><label>Full Name</label><input type="text" name="name" class="form-control" required></div>
-            <div class="mb-3"><label>Email</label><input type="email" name="email" class="form-control" required></div>
-            <div class="mb-3"><label>Password</label><input type="password" name="password" class="form-control" required></div>
-            <div class="mb-3">
-                <label>Account Type</label>
-                <select name="role" class="form-select">
-                    <option value="Adopter">I want to adopt (Adopter)</option>
-                    <option value="Provider">We are a Shelter / NGO (Provider)</option>
-                </select>
-            </div>
-            <div class="mb-3 form-check">
-                <input type="checkbox" name="gdpr" class="form-check-input" id="gdprCheck" required>
-                <label class="form-check-label" for="gdprCheck">I consent to the processing of my personal data according to GDPR regulations.</label>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Register</button>
-        </form>
-    </div>
+<div class="form-wrap card card-body">
+    <h2>Creează un cont</h2>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Nume complet</label>
+        <input type="text" name="name" required>
+        <label>Email</label>
+        <input type="email" name="email" required>
+        <div class="row2">
+            <div><label>Parolă</label><input type="password" name="password" required></div>
+            <div><label>Confirmă parola</label><input type="password" name="confirm" required></div>
+        </div>
+        <label>Tip cont</label>
+        <select name="role">
+            <option value="Adopter">Vreau să adopt (Adoptator)</option>
+            <option value="Provider">Suntem adăpost / ONG (Furnizor)</option>
+        </select>
+        <div class="check">
+            <input type="checkbox" name="gdpr" id="gdpr" required>
+            <label for="gdpr">Sunt de acord cu prelucrarea datelor personale conform GDPR.</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Înregistrează-te</button>
+    </form>
+    <p class="muted" style="margin-top:1rem;font-size:.88rem">Ai deja cont? <a href="{{ url_for('login') }}">Autentifică-te</a></p>
 </div>
 {% endblock %}

@@ -1,28 +1,32 @@
 {% extends 'base.html' %}
 {% block content %}
-<h3>Incoming Adoption Requests</h3>
-<table class="table table-striped bg-white rounded shadow-sm">
-    <thead>
-        <tr>
-            <th>Request ID</th>
-            <th>Adopter Experience / Details</th>
-            <th>Current Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+<h2>Cereri de adopție primite</h2>
+<table>
+    <thead><tr><th>#</th><th>Animal</th><th>Adoptator</th><th>Detalii</th><th>Status</th><th>Acțiuni</th></tr></thead>
     <tbody>
         {% for req in requests %}
         <tr>
             <td>#{{ req.id }}</td>
-            <td>{{ req.experience }}</td>
-            <td><span class="badge bg-secondary">{{ req.status }}</span></td>
-            <td>
-                <a href="{{ url_for('update_status', request_id=req.id, status='Approved') }}" class="btn btn-success btn-sm">Approve</a>
-                <a href="{{ url_for('update_status', request_id=req.id, status='Rejected') }}" class="btn btn-danger btn-sm">Reject</a>
+            <td><a href="{{ url_for('animal_detail', animal_id=req.animal.id) }}">{{ req.animal.name }}</a></td>
+            <td>{{ req.adopter.name }}<br><span class="muted" style="font-size:.8rem">{{ req.adopter.email }}</span></td>
+            <td style="max-width:260px">
+                <strong>Exp:</strong> {{ req.experience }}<br>
+                <span class="muted">{{ req.housing }} · {{ req.free_time }}</span>
+            </td>
+            <td><span class="status {{ req.status }}">{{ req.status }}</span></td>
+            <td style="white-space:nowrap">
+                <form method="POST" action="{{ url_for('update_status', request_id=req.id, status='Approved') }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-accent btn-sm">Aprobă</button>
+                </form>
+                <form method="POST" action="{{ url_for('update_status', request_id=req.id, status='Rejected') }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger btn-sm">Respinge</button>
+                </form>
             </td>
         </tr>
         {% else %}
-        <tr><td colspan="4">No requests received yet.</td></tr>
+        <tr><td colspan="6" class="muted">Nu ai primit încă nicio cerere.</td></tr>
         {% endfor %}
     </tbody>
 </table>

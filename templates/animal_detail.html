@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{{ url_for('index') }}" class="muted">← Înapoi la listă</a>
+<div class="detail-grid" style="margin-top:1rem">
+    <div>
+        <div class="detail-photo">
+            {% if animal.image %}<img src="{{ url_for('static', filename='uploads/' + animal.image) }}" alt="{{ animal.name }}">
+            {% else %}🐾{% endif %}
+        </div>
+    </div>
+    <div>
+        <h1 style="margin:0">{{ animal.name }}</h1>
+        <div style="margin:.5rem 0">
+            <span class="tag">{{ animal.species }}</span>
+            {% if animal.good_with_kids %}<span class="tag">👶 Bun cu copiii</span>{% endif %}
+            <span class="status {{ animal.status }}">{{ 'Disponibil' if animal.status=='Available' else 'Adoptat' }}</span>
+        </div>
+        <ul class="spec-list">
+            {% if animal.sex %}<li><span class="k">Sex</span><span class="v">{{ animal.sex }}</span></li>{% endif %}
+            {% if animal.age %}<li><span class="k">Vârstă</span><span class="v">{{ animal.age }}</span></li>{% endif %}
+            <li><span class="k">Talie</span><span class="v">{{ {'Small':'Mică','Medium':'Medie','Large':'Mare'}.get(animal.size, animal.size) }}</span></li>
+            <li><span class="k">Energie</span><span class="v">{{ {'Low':'Scăzută','Medium':'Medie','High':'Ridicată'}.get(animal.energy, animal.energy) }}</span></li>
+            {% if animal.city %}<li><span class="k">Oraș</span><span class="v">{{ animal.city }}</span></li>{% endif %}
+            <li><span class="k">Vaccinat</span><span class="v">{{ 'Da' if animal.is_vaccinated else 'Nu' }}</span></li>
+            <li><span class="k">Sterilizat</span><span class="v">{{ 'Da' if animal.is_sterilized else 'Nu' }}</span></li>
+            {% if animal.microchip %}<li><span class="k">Microcip</span><span class="v">{{ animal.microchip }}</span></li>{% endif %}
+        </ul>
+        {% if animal.story %}<p>{{ animal.story }}</p>{% endif %}
+        <p class="muted" style="font-size:.85rem">Publicat de: {{ animal.provider.name }}</p>
+
+        <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+            {% if current_user.is_authenticated and current_user.role == 'Adopter' %}
+                <a href="{{ url_for('submit_request', animal_id=animal.id) }}" class="btn btn-primary">Adoptă-mă</a>
+                <a href="{{ url_for('chat', animal_id=animal.id) }}" class="btn btn-ghost">Trimite mesaj</a>
+                <form method="POST" action="{{ url_for('toggle_favorite', animal_id=animal.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost">{{ '♥ Salvat' if is_fav else '♡ Favorite' }}</button>
+                </form>
+            {% elif not current_user.is_authenticated %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Autentifică-te pentru a adopta</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

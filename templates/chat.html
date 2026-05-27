@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="chat-box">
+    <a href="{{ url_for('inbox') }}" class="muted">← Mesaje</a>
+    <h2 style="margin:.5rem 0">Conversație cu {{ other.name }}</h2>
+    <p class="muted" style="margin-top:0">Despre: <a href="{{ url_for('animal_detail', animal_id=animal.id) }}">{{ animal.name }}</a></p>
+    <div class="msgs" id="msgs">
+        {% for m in messages %}
+        <div class="msg {{ 'mine' if m.sender_id == current_user.id else 'theirs' }}">
+            <div>
+                <div class="bubble">{{ m.body }}</div>
+                <div class="time">{{ m.created_at.strftime('%H:%M') }}</div>
+            </div>
+        </div>
+        {% else %}
+        <p class="muted">Niciun mesaj încă. Scrie primul!</p>
+        {% endfor %}
+    </div>
+    <form method="POST" class="chat-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="body" placeholder="Scrie un mesaj..." required autofocus>
+        <button class="btn btn-primary">Trimite</button>
+    </form>
+</div>
+<script>var m=document.getElementById('msgs');m.scrollTop=m.scrollHeight;</script>
+{% endblock %}

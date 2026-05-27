@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Mesajele tale</h2>
+<div class="card card-body">
+    {% for c in convos %}
+    <a href="{{ url_for('chat', animal_id=c.animal.id, **{'with': c.other.id}) }}"
+       style="display:flex;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid var(--line);color:var(--ink)">
+        <div>
+            <strong>{{ c.other.name }}</strong>
+            <span class="muted"> · {{ c.animal.name }}</span><br>
+            <span class="muted" style="font-size:.85rem">{{ c.last.body[:60] }}</span>
+        </div>
+        <span class="muted" style="font-size:.78rem">{{ c.last.created_at.strftime('%d.%m %H:%M') }}</span>
+    </a>
+    {% else %}
+    <p class="muted">Nu ai nicio conversație.</p>
+    {% endfor %}
+</div>
+{% endblock %}

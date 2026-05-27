@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Animalele tale favorite</h2>
+<div class="grid">
+    {% for fav in favorites %}
+    <div class="card animal-card">
+        <a href="{{ url_for('animal_detail', animal_id=fav.animal.id) }}">
+            <div class="photo">
+                {% if fav.animal.image %}<img src="{{ url_for('static', filename='uploads/' + fav.animal.image) }}">{% else %}🐾{% endif %}
+            </div>
+        </a>
+        <div class="card-body">
+            <h3>{{ fav.animal.name }}</h3>
+            <span class="tag">{{ fav.animal.species }}</span>
+            <div style="margin-top:.7rem;display:flex;gap:.4rem">
+                <a href="{{ url_for('animal_detail', animal_id=fav.animal.id) }}" class="btn btn-primary btn-sm" style="flex:1">Vezi</a>
+                <form method="POST" action="{{ url_for('toggle_favorite', animal_id=fav.animal.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost btn-sm">♥</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="muted">Nu ai salvat încă niciun animal la favorite.</p>
+    {% endfor %}
+</div>
+{% endblock %}

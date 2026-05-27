@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-wrap card card-body">
+    <h2>Cerere de adopție — {{ animal.name }}</h2>
+    <p class="muted">Completează formularul de pre-adopție. Furnizorul îl va analiza înainte de a-ți răspunde.</p>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Ce experiență ai cu animalele? *</label>
+        <textarea name="experience" rows="3" required placeholder="Am crescut cu un câine, am avut pisici..."></textarea>
+        <label>Tip locuință</label>
+        <select name="housing">
+            <option>Apartament</option><option>Casă cu curte</option><option>Casă fără curte</option>
+        </select>
+        <label>Cât timp liber poți dedica zilnic?</label>
+        <select name="free_time">
+            <option>Sub 1 oră</option><option>1-3 ore</option><option>Peste 3 ore</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:1rem">Trimite cererea</button>
+    </form>
+</div>
+{% endblock %}

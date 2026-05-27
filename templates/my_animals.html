@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Animalele mele</h2>
+    <a href="{{ url_for('add_animal') }}" class="btn btn-accent">+ Adaugă</a>
+</div>
+<div class="grid">
+    {% for animal in animals %}
+    <div class="card animal-card">
+        <a href="{{ url_for('animal_detail', animal_id=animal.id) }}">
+            <div class="photo">
+                {% if animal.image %}<img src="{{ url_for('static', filename='uploads/' + animal.image) }}">{% else %}🐾{% endif %}
+            </div>
+        </a>
+        <div class="card-body">
+            <h3>{{ animal.name }}</h3>
+            <span class="tag">{{ animal.species }}</span>
+            <span class="status {{ animal.status }}">{{ 'Disponibil' if animal.status=='Available' else 'Adoptat' }}</span>
+            <p class="muted" style="font-size:.85rem;margin-top:.5rem">{{ animal.requests|length }} cereri primite</p>
+        </div>
+    </div>
+    {% else %}
+    <p class="muted">Nu ai publicat încă niciun animal.</p>
+    {% endfor %}
+</div>
+{% endblock %}

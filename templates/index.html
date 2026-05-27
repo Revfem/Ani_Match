@@ -1,47 +1,97 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2>Find Your Perfect Companion</h2>
-<form method="GET" class="row g-3 mb-4 bg-white p-3 rounded shadow-sm">
-    <div class="col-md-4">
-        <input type="text" name="species" class="form-control" placeholder="Species (e.g., Dog, Cat)">
+<div class="hero">
+    <h1>Găsește companionul potrivit</h1>
+    <p>Răsfoiește animalele disponibile pentru adopție, filtrează după criteriile tale și contactează direct adăpostul.</p>
+</div>
+
+<form method="GET" class="card card-body" style="margin-bottom:1.6rem">
+    <div class="filters">
+        <div>
+            <label>Specie</label>
+            <input type="text" name="species" value="{{ filters.get('species','') }}" placeholder="Câine, Pisică...">
+        </div>
+        <div>
+            <label>Talie</label>
+            <select name="size">
+                <option value="">Toate</option>
+                {% for s in ['Small','Medium','Large'] %}
+                <option value="{{ s }}" {{ 'selected' if filters.get('size')==s }}>{{ {'Small':'Mică','Medium':'Medie','Large':'Mare'}[s] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Energie</label>
+            <select name="energy">
+                <option value="">Toate</option>
+                {% for e in ['Low','Medium','High'] %}
+                <option value="{{ e }}" {{ 'selected' if filters.get('energy')==e }}>{{ {'Low':'Scăzută','Medium':'Medie','High':'Ridicată'}[e] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Oraș</label>
+            <input type="text" name="city" value="{{ filters.get('city','') }}" placeholder="București...">
+        </div>
+        <div>
+            <label>Compatibilitate</label>
+            <select name="kids">
+                <option value="">Indiferent</option>
+                <option value="yes" {{ 'selected' if filters.get('kids')=='yes' }}>Bun cu copiii</option>
+            </select>
+        </div>
+        <div style="display:flex;gap:.5rem">
+            <button type="submit" class="btn btn-primary btn-block">Aplică</button>
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+        </div>
     </div>
-    <div class="col-md-4">
-        <select name="size" class="form-select">
-            <option value="">Choose Size (All)</option>
-            <option value="Small">Small</option>
-            <option value="Medium">Medium</option>
-            <option value="Large">Large</option>
-        </select>
+    {% if current_user.is_authenticated and current_user.role == 'Adopter' %}
+    <div style="margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem">
+        <span class="muted" style="font-size:.85rem">🔔 Vrei să fii anunțat când apar animale ca acestea?</span>
+        <button form="alertForm" class="btn btn-accent btn-sm" style="margin-left:.5rem">Salvează alertă pentru acest filtru</button>
     </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
-    </div>
+    {% endif %}
 </form>
 
-<div class="row">
+{% if current_user.is_authenticated and current_user.role == 'Adopter' %}
+<form id="alertForm" method="POST" action="{{ url_for('save_alert') }}" style="display:none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="species" value="{{ filters.get('species','') }}">
+    <input type="hidden" name="size" value="{{ filters.get('size','') }}">
+    <input type="hidden" name="city" value="{{ filters.get('city','') }}">
+</form>
+{% endif %}
+
+<div class="grid">
     {% for animal in animals %}
-    <div class="col-md-4 mb-3">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">🐾 {{ animal.name }}</h5>
-                <p class="card-text">
-                    <strong>Species:</strong> {{ animal.species }}<br>
-                    <strong>Size:</strong> {{ animal.size }} | <strong>Energy:</strong> {{ animal.energy }}<br>
-                    <strong>Vaccinated:</strong> {{ 'Yes' if animal.is_vaccinated else 'No' }}
-                </p>
+    <div class="card animal-card">
+        <a href="{{ url_for('animal_detail', animal_id=animal.id) }}">
+            <div class="photo">
+                {% if animal.image %}<img src="{{ url_for('static', filename='uploads/' + animal.image) }}" alt="{{ animal.name }}">
+                {% else %}🐾{% endif %}
+            </div>
+        </a>
+        <div class="card-body">
+            <h3><a href="{{ url_for('animal_detail', animal_id=animal.id) }}" style="color:var(--ink)">{{ animal.name }}</a></h3>
+            <div>
+                <span class="tag">{{ animal.species }}</span>
+                {% if animal.age %}<span class="tag muted">{{ animal.age }}</span>{% endif %}
+                {% if animal.city %}<span class="tag muted">{{ animal.city }}</span>{% endif %}
+                {% if animal.good_with_kids %}<span class="tag">👶 Bun cu copiii</span>{% endif %}
+            </div>
+            <div style="margin-top:.8rem;display:flex;gap:.4rem">
+                <a href="{{ url_for('animal_detail', animal_id=animal.id) }}" class="btn btn-primary btn-sm" style="flex:1">Vezi profilul</a>
                 {% if current_user.is_authenticated and current_user.role == 'Adopter' %}
-                    <form action="{{ url_for('submit_request', animal_id=animal.id) }}" method="POST">
-                        <input type="text" name="experience" class="form-control form-control-sm mb-2" placeholder="Do you have pet experience? Tell us..." required>
-                        <button type="submit" class="btn btn-success btn-sm w-100">Adopt Me</button>
-                    </form>
-                {% elif not current_user.is_authenticated %}
-                    <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm w-100">Log in to Adopt</a>
+                <form method="POST" action="{{ url_for('toggle_favorite', animal_id=animal.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost btn-sm" title="Favorite">{{ '♥' if animal.id in fav_ids else '♡' }}</button>
+                </form>
                 {% endif %}
             </div>
         </div>
     </div>
     {% else %}
-    <p>No animals found matching your search criteria.</p>
+    <p class="muted">Niciun animal nu corespunde criteriilor selectate.</p>
     {% endfor %}
 </div>
 {% endblock %}

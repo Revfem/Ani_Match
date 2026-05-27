@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Notificări</h2>
+<div class="card card-body">
+    {% for n in notes %}
+    <div style="padding:.7rem 0;border-bottom:1px solid var(--line)">
+        <div>{{ n.message }}</div>
+        <span class="muted" style="font-size:.78rem">{{ n.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+    </div>
+    {% else %}
+    <p class="muted">Nicio notificare deocamdată.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,26 +1,37 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 bg-white p-4 rounded shadow-sm">
-        <h3>List an Animal for Adoption</h3>
-        <form method="POST">
-            <div class="mb-3"><label>Pet Name</label><input type="text" name="name" class="form-control" required></div>
-            <div class="mb-3"><label>Species</label><input type="text" name="species" class="form-control" placeholder="Dog, Cat, etc." required></div>
-            <div class="mb-3">
-                <label>Size</label>
-                <select name="size" class="form-select">
-                    <option value="Small">Small</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Large">Large</option>
-                </select>
-            </div>
-            <div class="mb-3"><label>Energy Level</label><input type="text" name="energy" class="form-control" placeholder="e.g., High, Medium, Low" required></div>
-            <div class="mb-3 form-check">
-                <input type="checkbox" name="is_vaccinated" class="form-check-input" id="vax">
-                <label class="form-check-label" for="vax">Is Vaccinated?</label>
-            </div>
-            <button type="submit" class="btn btn-success w-100">Publish Listing</button>
-        </form>
-    </div>
+<div class="form-wrap card card-body">
+    <h2>Adaugă un animal pentru adopție</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row2">
+            <div><label>Nume *</label><input type="text" name="name" required></div>
+            <div><label>Specie *</label><input type="text" name="species" placeholder="Câine, Pisică..." required></div>
+        </div>
+        <div class="row2">
+            <div><label>Sex</label>
+                <select name="sex"><option>Mascul</option><option>Femelă</option></select></div>
+            <div><label>Vârstă</label><input type="text" name="age" placeholder="ex: 2 ani"></div>
+        </div>
+        <div class="row2">
+            <div><label>Talie *</label>
+                <select name="size"><option value="Small">Mică</option><option value="Medium">Medie</option><option value="Large">Mare</option></select></div>
+            <div><label>Nivel energie *</label>
+                <select name="energy"><option value="Low">Scăzută</option><option value="Medium">Medie</option><option value="High">Ridicată</option></select></div>
+        </div>
+        <div class="row2">
+            <div><label>Oraș</label><input type="text" name="city" placeholder="București..."></div>
+            <div><label>Microcip (cod)</label><input type="text" name="microchip" placeholder="opțional"></div>
+        </div>
+        <div class="check"><input type="checkbox" name="is_vaccinated" id="vax"><label for="vax">Vaccinat</label></div>
+        <div class="check"><input type="checkbox" name="is_sterilized" id="ster"><label for="ster">Sterilizat</label></div>
+        <div class="check"><input type="checkbox" name="good_with_kids" id="kids"><label for="kids">Bun cu copiii</label></div>
+        <label>Poveste / personalitate</label>
+        <textarea name="story" rows="3" placeholder="Spune-le viitorilor stăpâni despre el..."></textarea>
+        <label>Fotografie</label>
+        <input type="file" name="image" accept="image/*">
+        <p class="muted" style="font-size:.8rem;margin:.3rem 0 0">Imaginea va fi redimensionată și comprimată automat sub 500KB.</p>
+        <button type="submit" class="btn btn-accent btn-block" style="margin-top:1rem">Publică anunțul</button>
+    </form>
 </div>
 {% endblock %}
